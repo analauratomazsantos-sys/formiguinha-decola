@@ -19,7 +19,7 @@ const TABELAS = {
         CONSTRAINT fk_acesso_usuario FOREIGN KEY (id_usuario) REFERENCES usuario (id_usuario)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
     cota_operacao: `CREATE TABLE cota_operacao (
-        origem ENUM('LIBERACAO','DISTRIBUICAO','CAIXA') NOT NULL,
+        origem ENUM('LIBERACAO','DISTRIBUICAO','CAIXA','COMPRA') NOT NULL,
         id_operacao CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
         id_operador INT UNSIGNED NOT NULL,
         requisicao_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
