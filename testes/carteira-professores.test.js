@@ -62,18 +62,32 @@ test("carteira: somente o caixa administrador cobra e o saldo informado não aut
     assert.equal(db.state.cotas.size, 1); assert.equal(db.state.usuarios.get(6).saldo_cota, "40.00");
     assert.equal((await s.comprar(compra({ valor: "40.00" }), 5)).cota_posterior, "0.00");
 });
-test("carteira: recusa conta desabilitada, outro cargo e recibo de outro operador", async () => {
+test("carteira: recusa conta desabilitada, perfil indevido e recibo de outro operador", async () => {
     const { db, s } = await preparar(), body = compra();
     db.state.usuarios.get(6).ativo = 0;
     await assert.rejects(s.comprar(body, 5), { status: 401 });
-    db.state.usuarios.get(6).ativo = 1; db.state.usuarios.get(6).cargos = "Agente de organização escolar";
-    await assert.rejects(s.comprar(body, 5), { status: 400 });
-    db.state.usuarios.get(6).cargos = "Professor educação básica II";
+    db.state.usuarios.get(6).ativo = 1;
+    db.state.usuarios.set(8, { ...db.state.usuarios.get(5), id_usuario: 8 });
+    await assert.rejects(s.comprar({ ...body, funcionarioId: "8" }, 5), { status: 400 });
+    db.state.usuarios.get(6).perfil = "VISITANTE";
+    await assert.rejects(s.comprar(body, 5), { status: 401 });
+    db.state.usuarios.get(6).perfil = "FUNCIONARIO";
     await s.comprar(body, 5);
     await assert.rejects(s.consultar("COMPRA", body.id_operacao, 6), { status: 403 });
     db.state.usuarios.get(5).ativo = 0;
     await assert.rejects(s.comprar(body, 5), { status: 401 });
     assert.equal(db.state.usuarios.get(6).saldo_cota, "32.50");
+});
+test("carteira: agentes, direção e coordenação compram e transferem do mesmo saldo", async () => {
+    for (const cargo of ["AGENTE DE ORGANIZACAO ESCOLAR", "DIRETOR ESCOLAR", "COORDENADOR DE GESTAO PEDAGOGICA", "COORDENADOR DE ORGANIZACAO ESCOLAR"]) {
+        const { db, s } = await preparar();
+        db.state.usuarios.get(6).cargos = cargo;
+        await s.comprar(compra(), 5);
+        await s.distribuir(presente(), 6);
+        assert.equal(db.state.usuarios.get(6).saldo_cota, "27.50", cargo);
+        assert.equal(db.state.contas.get(10).saldo, "25.00");
+        assert.equal(db.state.movimentos.length, 1);
+    }
 });
 test("carteira: valores e identificação inválidos são recusados antes de abrir transação", () => {
     for (const valor of ["-1", "0", "1.001", "1e3", {}, [], "999999999"])

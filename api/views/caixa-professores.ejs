@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Caixa dos professores | Formiguinha Decola</title>
+    <title>Caixa dos funcionários | Formiguinha Decola</title>
     <link rel="stylesheet" href="/css/estilos.css"><link rel="stylesheet" href="/css/modulos.css"><link rel="stylesheet" href="/css/acessos-funcionarios.css">
     <script src="/js/acessos-operacoes.js" defer></script>
 </head><body class="pagina-lista pagina-modulo" data-modulo="armazem">
 <%- include('partials/cabecalho-modulo', { navegacaoFoto: false }) %>
 <main class="conteudo-lista">
-    <section class="cabecalho-formulario"><h2>Caixa dos professores</h2><p>Confira o nome e um documento do professor. A compra será descontada da carteira pessoal.</p><p><a href="/mercadinho">Atender um estudante</a></p></section>
+    <section class="cabecalho-formulario"><h2>Caixa dos funcionários</h2><p>Confira o nome e um documento do funcionário. A compra será descontada da carteira pessoal.</p><p><a href="/mercadinho">Atender um estudante</a></p></section>
     <% if (recibo) { %>
     <section class="resumo-cota" role="status"><h2>Compra confirmada</h2><p><strong><%= recibo.nome %></strong></p><p><%= recibo.observacao %></p><p>Valor: <strong><%= Number(recibo.valor).toFixed(2).replace('.', ',') %> LRCash</strong></p><p>Saldo anterior: <%= Number(recibo.cota_anterior).toFixed(2).replace('.', ',') %> LRCash. Saldo atual: <strong><%= Number(recibo.cota_posterior).toFixed(2).replace('.', ',') %> LRCash</strong>.</p><small>Referência: <%= recibo.id_operacao %></small></section>
     <% } %>
-    <form class="formulario-estudante" action="/caixa-professores" method="POST" data-operacao="COMPRA" data-usuario="<%= acesso.id %>" novalidate>
+    <form class="formulario-estudante" action="/caixa-funcionarios" method="POST" data-operacao="COMPRA" data-usuario="<%= acesso.id %>" novalidate>
         <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id_operacao" value="<%= idOperacao %>">
-        <div class="campo-formulario"><label for="funcionario">Professor e saldo disponível</label><select id="funcionario" name="funcionarioId" required><option value="">Escolha um professor</option><% professores.forEach(p => { %><option value="<%= p.id_usuario %>" data-saldo="<%= p.saldo_cota %>"><%= p.nome %> — <%= Number(p.saldo_cota).toFixed(2).replace('.', ',') %> LRCash</option><% }); %></select></div>
+        <div class="campo-formulario"><label for="funcionario">Funcionário e saldo disponível</label><select id="funcionario" name="funcionarioId" required><option value="">Escolha um funcionário</option><% funcionarios.forEach(p => { %><option value="<%= p.id_usuario %>" data-saldo="<%= p.saldo_cota %>"><%= p.nome %> — <%= Number(p.saldo_cota).toFixed(2).replace('.', ',') %> LRCash</option><% }); %></select></div>
         <div class="campo-formulario"><label for="observacao">Itens da compra</label><textarea id="observacao" name="observacao" rows="3" minlength="3" maxlength="200" placeholder="Ex.: 1 caderno e 1 chaveiro" required></textarea></div>
         <div class="campo-formulario"><label for="valor">Total da compra em LRCash</label><input id="valor" name="valor" type="number" min="0.01" step="0.01" max="999999.99" placeholder="Ex.: 5,00" required></div>
         <p>Compras e transferências aos estudantes utilizam o mesmo saldo da carteira. Confira os itens e o total antes de confirmar.</p>

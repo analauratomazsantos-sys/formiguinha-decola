@@ -87,7 +87,7 @@
                 <p><%= acesso.perfil === 'ADMIN' ? 'Liberar LRCash nas carteiras e acompanhar o histórico.' : 'Consultar seu saldo para compras ou transferências aos estudantes.' %></p>
             </a>
             <% if (acesso.perfil === 'ADMIN') { %>
-            <a class="cartao-funcao" data-modulo="armazem" href="/caixa-professores"><h3>Caixa dos professores</h3><p>Registrar compras pessoais com o saldo da carteira de cada professor.</p></a>
+            <a class="cartao-funcao" data-modulo="armazem" href="/caixa-funcionarios"><h3>Caixa dos funcionários</h3><p>Registrar compras pessoais com o saldo da carteira de cada funcionário.</p></a>
             <% } %>
             <% } %>
         </section>

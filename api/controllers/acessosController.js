@@ -1,7 +1,7 @@
 "use strict";
 const crypto = require("node:crypto"), bcrypt = require("bcryptjs");
 const { CAMPOS_ACESSO, ErroAcesso, csrf, conferirCsrf, publico, trocarSenha, carregarFuncionario, trocarSenhaFuncionario } = require("../services/acessoFuncionarioService");
-const { criarServicoCotas, ehProfessor } = require("../services/cotaFuncionarioService");
+const { criarServicoCotas } = require("../services/cotaFuncionarioService");
 const { responderFalha } = require("../middlewares/acessoFuncionarios");
 function criarControllerAcessos(db) {
     const servico = criarServicoCotas(db), tentativas = new Map();
@@ -93,16 +93,16 @@ function criarControllerAcessos(db) {
         try { return res.json({ recibo: await servico.liberar(req.body, req.acessoAtual.id_usuario) }); }
         catch (erro) { return responderFalha(req, res, erro); }
     }
-    async function caixaProfessores(req, res) {
+    async function caixaFuncionarios(req, res) {
         try {
             const recibo = req.query.operacao ? await servico.consultar("COMPRA", req.query.operacao, req.acessoAtual.id_usuario) : null;
             return res.render("caixa-professores", {
-                professores: (await servico.funcionarios()).filter(p => Number(p.ativo) === 1 && ehProfessor(p)),
+                funcionarios: (await servico.funcionarios()).filter(p => Number(p.ativo) === 1),
                 recibo, csrf: csrf(req), idOperacao: crypto.randomUUID()
             });
         } catch (erro) { return responderFalha(req, res, erro); }
     }
-    async function comprarProfessor(req, res) {
+    async function comprarFuncionario(req, res) {
         try { return res.json({ recibo: await servico.comprar(req.body, req.acessoAtual.id_usuario) }); }
         catch (erro) { return responderFalha(req, res, erro); }
     }
@@ -110,6 +110,6 @@ function criarControllerAcessos(db) {
         try { return res.json({ recibo: await servico.consultar(req.params.origem, req.params.id, req.acessoAtual.id_usuario) }); }
         catch (erro) { return responderFalha(req, res, erro); }
     }
-    return { login, autenticar, senha, definirSenha, equipe, senhaFuncionario, definirSenhaFuncionario, minhaCota, lancamento, distribuir, liberar, caixaProfessores, comprarProfessor, recibo };
+    return { login, autenticar, senha, definirSenha, equipe, senhaFuncionario, definirSenhaFuncionario, minhaCota, lancamento, distribuir, liberar, caixaFuncionarios, comprarFuncionario, recibo };
 }
 module.exports = { criarControllerAcessos };

@@ -23,7 +23,7 @@
     }
     function concluir(recibo) {
         sessionStorage.removeItem(chave); pendente = null;
-        if (typeof recibo.destino !== "string" || !/^\/(?:saldo\?|equipe\?|caixa-professores\?)/.test(recibo.destino)) throw new Error("Destino inválido.");
+        if (typeof recibo.destino !== "string" || !/^\/(?:saldo\?|equipe\?|caixa-(?:funcionarios|professores)\?)/.test(recibo.destino)) throw new Error("Destino inválido.");
         window.location.assign(recibo.destino);
     }
     async function enviar() {
@@ -56,7 +56,7 @@
             if (!dados.observacao || dados.observacao.trim().length < 3 || !/^\d+([.,]\d{1,2})?$/.test(dados.valor)) {
                 mensagem.textContent = "Descreva a compra e informe o valor em LRCash."; return;
             }
-            if (!window.confirm(`Confirmar compra de ${dados.valor.replace('.', ',')} LRCash para ${pessoa.textContent.trim()}?\nItens: ${dados.observacao}\nConfira o nome e o documento do professor antes de confirmar.`)) return;
+            if (!window.confirm(`Confirmar compra de ${dados.valor.replace('.', ',')} LRCash para ${pessoa.textContent.trim()}?\nItens: ${dados.observacao}\nConfira o nome e o documento do funcionário antes de confirmar.`)) return;
         }
         try { sessionStorage.setItem(chave, JSON.stringify(dados)); pendente = dados; }
         catch { mensagem.textContent = "Não foi possível guardar a identificação da operação nesta aba. Confira as permissões do navegador."; return; }

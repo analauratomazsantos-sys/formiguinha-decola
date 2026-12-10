@@ -30,7 +30,7 @@ async function lerRecibo(db, origem, id, operador) {
 function recibo(row, repetida) {
     return { id_operacao: row.id_operacao, origem: row.origem, valor: decimal(centavos(row.valor)),
         nome: row.nome_aluno || row.nome_funcionario, turma: row.turma || "", cota_anterior: row.cota_anterior, cota_posterior: row.cota_posterior, observacao: row.observacao, repetida,
-        destino: row.origem === "COMPRA" ? `/caixa-professores?operacao=${row.id_operacao}` : row.origem === "LIBERACAO" ? `/equipe?sucesso=1&funcionarioId=${row.id_funcionario}` : `/saldo?estudanteId=${row.id_aluno}&sucesso=1` };
+        destino: row.origem === "COMPRA" ? `/caixa-funcionarios?operacao=${row.id_operacao}` : row.origem === "LIBERACAO" ? `/equipe?sucesso=1&funcionarioId=${row.id_funcionario}` : `/saldo?estudanteId=${row.id_aluno}&sucesso=1` };
 }
 function criarServicoCotas(db) {
     async function executar(origem, body, usuarioId) {
@@ -60,11 +60,11 @@ function criarServicoCotas(db) {
                 await connection.execute(`UPDATE cota_operacao SET id_funcionario = ?, cota_anterior = ?, cota_posterior = ? WHERE origem = ? AND id_operacao = ?`, [op.destino, decimal(antes), decimal(depois), origem, op.id]);
             } else if (origem === "COMPRA") {
                 administrador(acesso);
-                const professor = await carregarAcesso(connection, op.destino, true);
-                if (professor.perfil !== "FUNCIONARIO" || !ehProfessor(professor)) throw new ErroAcesso(400, "Escolha um professor com a carteira habilitada.");
-                const antes = centavos(professor.saldo_cota, true);
-                if (antes !== op.esperado) throw new ErroAcesso(409, "O saldo do professor mudou. Atualize a página e confira a compra novamente.", { saldo: decimal(antes) });
-                if (op.valor > antes) throw new ErroAcesso(409, "O professor não possui saldo suficiente para esta compra.", { saldo: decimal(antes) });
+                const funcionario = await carregarAcesso(connection, op.destino, true);
+                if (funcionario.perfil !== "FUNCIONARIO") throw new ErroAcesso(400, "Escolha um funcionário com a carteira habilitada.");
+                const antes = centavos(funcionario.saldo_cota, true);
+                if (antes !== op.esperado) throw new ErroAcesso(409, "O saldo do funcionário mudou. Atualize a página e confira a compra novamente.", { saldo: decimal(antes) });
+                if (op.valor > antes) throw new ErroAcesso(409, "O funcionário não possui saldo suficiente para esta compra.", { saldo: decimal(antes) });
                 const depois = antes - op.valor;
                 const [atualizacao] = await connection.execute("UPDATE usuario_acesso SET saldo_cota = ? WHERE id_usuario = ? AND perfil = 'FUNCIONARIO' AND saldo_cota = ?", [decimal(depois), op.destino, decimal(antes)]);
                 if (atualizacao.affectedRows !== 1) throw new Error("WALLET_UPDATE_FAILED");
