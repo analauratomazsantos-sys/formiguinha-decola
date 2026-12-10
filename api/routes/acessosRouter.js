@@ -15,8 +15,8 @@ function criarRotasAcessos(db) {
     router.post("/minha-senha", exigirSessao, c.definirSenha);
     router.get("/equipe", p.exigirAdministrador, c.equipe);
     router.post("/equipe/liberar", p.exigirAdministrador, p.exigirCsrf, c.liberar);
-    router.get("/caixa-professores", p.exigirAdministrador, c.caixaProfessores);
-    router.post("/caixa-professores", p.exigirAdministrador, p.exigirCsrf, c.comprarProfessor);
+    router.get(["/caixa-funcionarios", "/caixa-professores"], p.exigirAdministrador, c.caixaFuncionarios);
+    router.post(["/caixa-funcionarios", "/caixa-professores"], p.exigirAdministrador, p.exigirCsrf, c.comprarFuncionario);
     router.get("/equipe/funcionarios/:id/senha", p.exigirAdministrador, c.senhaFuncionario);
     router.post("/equipe/funcionarios/:id/senha", p.exigirAdministrador, p.exigirCsrf, c.definirSenhaFuncionario);
     router.get("/minha-cota", p.exigirOperador, c.minhaCota);
