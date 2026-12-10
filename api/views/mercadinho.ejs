@@ -21,7 +21,7 @@
             <p class="sobretitulo">ARMAZÉM</p>
             <h1>Caixa do Armazém</h1>
             <p>Identifique o aluno, confira o valor e confirme a movimentação.</p>
-            <% if (typeof acesso !== 'undefined' && acesso && acesso.perfil === 'ADMIN') { %><p><a href="/caixa-professores">Atender um professor no caixa</a></p><% } %>
+            <% if (typeof acesso !== 'undefined' && acesso && acesso.perfil === 'ADMIN') { %><p><a href="/caixa-funcionarios">Atender um funcionário no caixa</a></p><% } %>
             <p class="operador">Operador(a): <strong><%= usuario.nome %></strong></p>
             <% if (typeof acesso !== 'undefined' && acesso && acesso.perfil === 'FUNCIONARIO') { %>
             <p>Créditos feitos no caixa também utilizam sua cota de distribuição. <a href="/minha-cota">Consultar minha cota</a></p>
