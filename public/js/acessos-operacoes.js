@@ -23,7 +23,7 @@
     }
     function concluir(recibo) {
         sessionStorage.removeItem(chave); pendente = null;
-        if (typeof recibo.destino !== "string" || !/^\/(?:saldo\?|equipe\?)/.test(recibo.destino)) throw new Error("Destino inválido.");
+        if (typeof recibo.destino !== "string" || !/^\/(?:saldo\?|equipe\?|caixa-professores\?)/.test(recibo.destino)) throw new Error("Destino inválido.");
         window.location.assign(recibo.destino);
     }
     async function enviar() {
@@ -45,10 +45,18 @@
         if (pendente || enviando || bloqueado) return;
         mensagem.textContent = "";
         const dados = Object.fromEntries(new FormData(form)); delete dados._csrf;
-        const nomeDestino = origem === "LIBERACAO" ? "funcionarioId" : "estudanteId";
+        const nomeDestino = origem === "DISTRIBUICAO" ? "estudanteId" : "funcionarioId";
         if (!dados[nomeDestino] || !dados.valor || origem === "DISTRIBUICAO" && !dados.criterio) {
             mensagem.textContent = "Escolha a pessoa, o valor e os demais campos obrigatórios.";
             document.getElementById(origem === "LIBERACAO" ? "pesquisa-funcionario" : "pesquisa-estudante")?.focus(); return;
+        }
+        if (origem === "COMPRA") {
+            const pessoa = form.elements.funcionarioId.selectedOptions[0];
+            dados.saldo_esperado = pessoa?.dataset.saldo;
+            if (!dados.observacao || dados.observacao.trim().length < 3 || !/^\d+([.,]\d{1,2})?$/.test(dados.valor)) {
+                mensagem.textContent = "Descreva a compra e informe o valor em LRCash."; return;
+            }
+            if (!window.confirm(`Confirmar compra de ${dados.valor.replace('.', ',')} LRCash para ${pessoa.textContent.trim()}?\nItens: ${dados.observacao}\nConfira o nome e o documento do professor antes de confirmar.`)) return;
         }
         try { sessionStorage.setItem(chave, JSON.stringify(dados)); pendente = dados; }
         catch { mensagem.textContent = "Não foi possível guardar a identificação da operação nesta aba. Confira as permissões do navegador."; return; }

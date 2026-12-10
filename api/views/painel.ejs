@@ -28,7 +28,7 @@
             <p>Acesse os módulos e acompanhe as principais ações do sistema.</p>
             <% if (typeof acesso !== 'undefined' && acesso) { %>
             <p>Olá, <strong><%= acesso.nome %></strong>. <a href="/minha-senha">Alterar minha senha</a></p>
-            <% if (acesso.perfil === 'FUNCIONARIO') { %><p>Cota disponível para distribuir: <strong><%= Number(acesso.saldo_cota).toFixed(2).replace('.', ',') %> LRCash</strong>.</p><% } %>
+            <% if (acesso.perfil === 'FUNCIONARIO') { %><p>Minha carteira: <strong><%= Number(acesso.saldo_cota).toFixed(2).replace('.', ',') %> LRCash</strong>. <a href="/minha-cota">Consultar saldo e histórico</a></p><% } %>
             <% } %>
         </section>
 
@@ -83,9 +83,12 @@
             <% } %>
             <% if (typeof acesso !== 'undefined' && acesso) { %>
             <a class="cartao-funcao" data-modulo="cotas" href="<%= acesso.perfil === 'ADMIN' ? '/equipe' : '/minha-cota' %>">
-                <h3><%= acesso.perfil === 'ADMIN' ? 'Cotas dos funcionários' : 'Minha cota' %></h3>
-                <p><%= acesso.perfil === 'ADMIN' ? 'Liberar LRCash para distribuição e acompanhar o histórico.' : 'Consultar o valor disponível para distribuir e os créditos realizados.' %></p>
+                <h3><%= acesso.perfil === 'ADMIN' ? 'Carteiras da equipe' : 'Minha carteira' %></h3>
+                <p><%= acesso.perfil === 'ADMIN' ? 'Liberar LRCash nas carteiras e acompanhar o histórico.' : 'Consultar seu saldo para compras ou transferências aos estudantes.' %></p>
             </a>
+            <% if (acesso.perfil === 'ADMIN') { %>
+            <a class="cartao-funcao" data-modulo="armazem" href="/caixa-professores"><h3>Caixa dos professores</h3><p>Registrar compras pessoais com o saldo da carteira de cada professor.</p></a>
+            <% } %>
             <% } %>
         </section>
     </main>

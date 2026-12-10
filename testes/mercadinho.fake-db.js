@@ -115,6 +115,7 @@ function criarBancoFalso() {
                         cotaNova.criado_em = "2026-10-19T15:00:00.000Z"; return [{ affectedRows: 1 }];
                     }
                     if (sql.startsWith("UPDATE cota_operacao")) {
+                        if (state.falhar === "recibo_cota") throw Object.assign(new Error("Falha simulada no recibo"), { code: "ER_TEST_FAILURE" });
                         Object.assign(cotaNova, { id_funcionario: p[0], cota_anterior: p[1], cota_posterior: p[2] });
                         if (sql.includes("id_aluno = ?")) Object.assign(cotaNova, { id_aluno: p[3], id_conta: p[4], id_movimentacao: p[5] });
                         return [{ affectedRows: 1 }];
