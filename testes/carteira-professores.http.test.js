@@ -69,4 +69,3 @@ test("HTTP carteira: caixa privado, CSRF, recibo, histÃ³rico pessoal e transferÃ
         assert.equal(db.state.cotas.size, 4); assert.equal(db.state.movimentos.length, 2);
     } finally { await new Promise(resolve => server.close(resolve)); }
 });
-    
